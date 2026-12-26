@@ -2,42 +2,109 @@
 
 - **Status:** Aceito
 - **Data:** 25/07/2026
+- **Atualização v1:** 26/12/2026
 
 ## Contexto
 
-O Syntra possui regras de negócio relacionadas ao gerenciamento de clientes, integrações, autenticação, gateway, planos e faturamento.
-
-A tendência é que o domínio cresça ao longo do tempo, tornando inadequada uma arquitetura baseada apenas em serviços e modelos anêmicos.
+Syntra é uma plataforma de gerenciamento e orquestração de rotas e APIs, seu diferencial é a praticidade de configurar diversas integrações em um único sistema.
 
 ## Decisão
 
-Foi adotado o Domain-Driven Design (DDD) como abordagem para modelagem do domínio.
+Foi adotado o Domain-Driven Design (DDD) como abordagem
+para modelagem e organização do domínio.
 
-As regras de negócio ficarão concentradas nas entidades e objetos de valor, enquanto a camada de Application será responsável apenas por orquestrar os casos de uso.
+## DDD Estratégico
 
-Cada módulo possuirá seu próprio domínio, contendo entidades, interfaces de repositório, eventos, enums e exceções específicas.
+### Core Domain - Orquestração e gerenciamento centralizado
+- Gerenciamento centralizado das APIs.
+- Administração de ambiente e configuração personalizadas.
+- Controle do ciclo de vida das APIs.
+- Governança e monitoramento de rotas.
 
-## Justificativa
+### Supporting Domain - Suporte à operação
+- Configuração de escala sob demanda.
 
-- Centralização das regras de negócio;
-- Baixo acoplamento entre domínio e infraestrutura;
-- Modelo rico e orientado ao negócio;
-- Facilidade para evolução das funcionalidades.
+### Generic Domain - Gestão de assinaturas e cobrança
+- Controle de planos.
+- Gerenciamento de assinaturas.
+- Processo de cobrança recorrente.
+- Controle de inadimplência.
 
-## Consequências
+### Bounded Context
 
-### Positivas
+#### 1. Api Management
 
-- Maior coesão das entidades;
-- Facilidade para testes unitários;
-- Redução de regras espalhadas em serviços.
+**Responsabilidade:** Gerenciar o ciclo de vida das APIs dentro da plataforma.
 
-### Negativas
+**Principais Conceitos:**
+- API
+- Ambiente
+- Configuração
+- Publicação
+- Versionamento
 
-- Curva de aprendizado maior para novos desenvolvedores;
-- Modelagem inicial mais elaborada.
 
-## Referências
+#### 2. Identity & Access
 
-- Eric Evans — Domain-Driven Design
-- Vaughn Vernon — Implementing Domain-Driven Design
+**Responsabilidade:** Gerenciar usuários, autenticação e controle de acesso à plataforma.
+
+**Principais Conceitos:**
+- Usuários
+- Perfis
+- Papeis
+- Autenticação
+- Permissão
+
+
+#### 3. API Gateway
+
+**Responsabilidade:** Controlar e orquestrar o tráfego das requisições entre clientes e APIs.
+
+**Principais Conceitos:**
+- Rotas
+- Políticas de acesso
+- Rate limiting
+- Load Balancer
+
+### Justificativa da Classificação
+
+**Core Domain:**
+Representa o principal diferencial competitivo do Syntra,
+permitindo centralizar e simplificar o gerenciamento
+e a orquestração de APIs.
+
+**Supporting Domain:**
+Oferece suporte operacional à plataforma, permitindo
+ajustar a capacidade de processamento conforme a demanda.
+
+**Generic Domain:**
+Representa funcionalidades comuns de gestão comercial,
+que podem ser implementadas através de soluções externas.
+
+### Context Map
+
+#### Identity & Access → API Management
+
+**Relacionamento:** Customer-Supplier
+
+**Descrição:**
+O contexto API Management consome os serviços de
+autenticação e autorização disponibilizados pelo
+Identity & Access para validar as operações dos usuários.
+
+#### API Management → API Gateway
+
+**Relacionamento:** Customer-Supplier
+
+**Descrição:**
+O API Gateway consome as configurações de APIs,
+ambientes e rotas gerenciadas pelo API Management,
+utilizando essas informações para executar o roteamento
+das requisições.
+
+### Estratégia de Integração
+
+- Comunicação através de contratos bem definidos.
+- Isolamento dos modelos de domínio.
+- Evitar compartilhamento de entidades entre contextos.
+- Definir eventos de domínio ou integração quando necessário.
